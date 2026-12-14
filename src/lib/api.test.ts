@@ -1,5 +1,6 @@
 import { komoditas, provinsi } from '../mocks/harga'
-import { getKomoditas, getPasar, getProvinsi, hapusKomoditas, simpanHargaHarian } from './api'
+import { hargaHarian } from '../mocks/harga'
+import { getHarga, getKomoditas, getPasar, getProvinsi, hapusKomoditas, simpanHargaHarian } from './api'
 import { jalankanHapus } from './kelola'
 import { kirimHarga } from './simpan-harga'
 import type { HargaTervalidasi } from './validasi-harga'
@@ -20,6 +21,14 @@ describe('api tanpa Supabase', () => {
     const namaProvinsi = [...provinsi].map((item) => item.nama).sort((a, b) => a.localeCompare(b, 'id'))
     await expect(getKomoditas().then((daftar) => daftar.map((item) => item.nama))).resolves.toEqual(namaKomoditas)
     await expect(getProvinsi().then((daftar) => daftar.map((item) => item.nama))).resolves.toEqual(namaProvinsi)
+  })
+
+  it('membaca harga contoh dan bisa menyaring komoditas', async () => {
+    const semua = await getHarga()
+    expect(semua).toHaveLength(hargaHarian.length)
+    const beras = await getHarga({ komoditasId: 1 })
+    expect(beras.every((item) => item.komoditas_id === 1)).toBe(true)
+    expect(beras.length).toBeLessThan(semua.length)
   })
 
   it('tidak mengarang daftar pasar', async () => {

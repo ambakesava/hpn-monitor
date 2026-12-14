@@ -1,5 +1,6 @@
-import type { Komoditas, Pasar, Provinsi } from '../types'
-import { komoditas as mockKomoditas, provinsi as mockProvinsi } from '../mocks/harga'
+import type { HargaHarian, Komoditas, Pasar, Provinsi } from '../types'
+import { hargaHarian as mockHarga, komoditas as mockKomoditas, provinsi as mockProvinsi } from '../mocks/harga'
+import { saringHarga, type HargaFilter } from './lonjakan'
 import { GagalSimpan, payloadHarga } from './simpan-harga'
 import { supabase } from './supabase'
 import type { HargaTervalidasi } from './validasi-harga'
@@ -119,6 +120,46 @@ export async function ubahPasar(
 
 export async function hapusPasar(id: number): Promise<void> {
   await tulis(() => supabase!.from('pasar').delete().eq('id', id))
+}
+
+export type { HargaFilter }
+
+function mapHarga(data: Array<{
+  id: number | string
+  komoditas_id: number | string
+  provinsi_id: number | string
+  pasar_id: number | string | null
+  tanggal: string
+  harga: number | string
+}> | null): HargaHarian[] {
+  return (data ?? []).flatMap((item) => {
+    const id = Number(item.id)
+    const komoditasId = Number(item.komoditas_id)
+    const provinsiId = Number(item.provinsi_id)
+    const pasarId = item.pasar_id == null ? null : Number(item.pasar_id)
+    const harga = Number(item.harga)
+    if (!Number.isSafeInteger(id) || !Number.isSafeInteger(komoditasId) || !Number.isSafeInteger(provinsiId)) return []
+    if (pasarId != null && !Number.isSafeInteger(pasarId)) return []
+    if (!Number.isSafeInteger(harga)) return []
+    return [{
+      id,
+      komoditas_id: komoditasId,
+      provinsi_id: provinsiId,
+      pasar_id: pasarId,
+      tanggal: item.tanggal,
+      harga,
+    }]
+  })
+}
+
+export async function getHarga(filter: HargaFilter = {}): Promise<HargaHarian[]> {
+  if (!supabase) return saringHarga(mockHarga.map((item) => ({ ...item })), filter)
+
+  const { data, error } = await supabase
+    .from('harga_harian')
+    .select('id, komoditas_id, provinsi_id, pasar_id, tanggal, harga')
+  if (error) throw error
+  return saringHarga(mapHarga((data ?? []) as Parameters<typeof mapHarga>[0]), filter)
 }
 
 export async function simpanHargaHarian(nilai: HargaTervalidasi): Promise<void> {

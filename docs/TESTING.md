@@ -36,7 +36,7 @@ Diambil dari acceptance checklist tiket. Setiap tiket menyebut uji yang harus lu
 | Form input | validasi form (wajib isi, harga > 0, tanggal WIT) dan pesan gagal simpan | #13 |
 | Kelola | validasi nama unik (komoditas dan pasar per provinsi) dan alur hapus butuh konfirmasi | #14 |
 | Import | parser CSV (koma, kutip) dan validasi baris, termasuk contoh `public/contoh-import.csv` | #15 |
-| Lonjakan | fungsi deteksi lonjakan | #16 |
+| Lonjakan | deteksi kenaikan di atas batas vs rata-rata 7 hari, plus batas yang bisa diubah | #16 |
 
 ## Checklist manual
 

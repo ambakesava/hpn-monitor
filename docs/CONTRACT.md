@@ -48,7 +48,7 @@ Aturan kolom, relasi, dan hak akses per peran ada di `docs/DATA-MODEL.md`.
 
 ## Fungsi akses data (`src/lib/api.ts`)
 
-`getHarga` masih TODO tiket #2. Fungsi yang dipakai form input (tiket #13):
+`getHarga` punya filter minimal untuk tiket #16. Tiket #2 boleh memperluas query-nya ke server. Fungsi yang dipakai form input (tiket #13):
 
 ```ts
 getKomoditas(): Promise<Komoditas[]>
@@ -57,7 +57,11 @@ getPasar(provinsiId: number): Promise<Pasar[]>
 simpanHargaHarian(nilai: HargaTervalidasi): Promise<void>
 ```
 
-`getHarga(filter: HargaFilter): Promise<HargaHarian[]>` tetap dijanjikan tiket #2. `HargaFilter` memuat minimal: `komoditasId?`, `provinsiId?`, `tanggalMulai?`, `tanggalAkhir?`. Bentuk pastinya ditetapkan di tiket itu.
+```ts
+getHarga(filter?: HargaFilter): Promise<HargaHarian[]>
+```
+
+`HargaFilter`: `komoditasId?`, `provinsiId?`, `tanggalMulai?`, `tanggalAkhir?`. Tanpa Supabase, hasil disaring dari `hargaHarian` di mock.
 
 ## Validasi dan kirim harga (tiket #13)
 
@@ -100,6 +104,19 @@ simpanBarisValid(baris, simpan): Promise<{ tersimpan: number; gagal: { nomor: nu
 ```
 
 Kolom wajib: `tanggal`, `provinsi`, `komoditas`, `harga`. Kolom `pasar` opsional; kosong berarti harga tingkat provinsi (`pasar_id` null). Nama dicocokkan seperti kelola. Baris tidak valid tetap tampil beserta alasannya dan tidak ikut disimpan. Tiket #12 (export) belum ada, jadi format impor memakai kolom yang sama ditambah `pasar`.
+
+## Lonjakan harga (tiket #16)
+
+Deteksi di `src/lib/lonjakan.ts`. Banner dan daftar per provinsi ada di halaman `/`, di atas ringkasan tiket #6 yang belum ada.
+
+```ts
+deteksiLonjakan(harga, { batasPersen?, jendelaHari? }): { tanggal, daftar }
+bacaBatasKenaikan(teks): { ok, nilai } | { ok: false, pesan }
+formatPersen(nilai): string
+formatTanggal(tanggal): string
+```
+
+Patokan adalah tanggal terbaru di data. Pembanding adalah rata-rata harga 7 hari sebelumnya pada kombinasi komoditas, provinsi, dan pasar yang sama. Lonjakan bila kenaikan **melebihi** batas. Default batas 10. Turun tidak ditandai.
 
 ## Fallback mock (`src/mocks/harga.ts`)
 
