@@ -4,11 +4,12 @@ const menu = [
   { to: '/', label: 'Dashboard' },
   { to: '/provinsi', label: 'Provinsi' },
   { to: '/input', label: 'Input' },
+  { to: '/kelola', label: 'Kelola' },
 ]
 
 function menuClass({ isActive }: { isActive: boolean }) {
   const dasar =
-    'flex min-h-11 flex-1 items-center justify-center border-b-2 px-3 text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none sm:flex-none sm:text-base'
+    'flex min-h-11 flex-1 items-center justify-center border-b-2 px-2 text-center text-sm font-semibold leading-tight transition-colors duration-150 motion-reduce:transition-none sm:flex-none sm:px-3 sm:text-base'
   return isActive
     ? `${dasar} border-kunyit text-tinta`
     : `${dasar} border-transparent text-tinta-redup hover:text-nila active:text-nila`

@@ -44,6 +44,24 @@ export async function getProvinsi(): Promise<Provinsi[]> {
   )
 }
 
+type BarisPasar = {
+  id: number | string
+  nama: string
+  provinsi_id: number | string
+  kota: string | null
+}
+
+function mapPasar(data: BarisPasar[] | null): Pasar[] {
+  return urutNama(
+    (data ?? []).flatMap((item) => {
+      const id = Number(item.id)
+      const provinsi = Number(item.provinsi_id)
+      if (!Number.isSafeInteger(id) || !Number.isSafeInteger(provinsi) || typeof item.nama !== 'string') return []
+      return [{ id, nama: item.nama, provinsi_id: provinsi, kota: typeof item.kota === 'string' ? item.kota : null }]
+    }),
+  )
+}
+
 export async function getPasar(provinsiId: number): Promise<Pasar[]> {
   if (!Number.isInteger(provinsiId) || provinsiId <= 0) return []
   // Mock belum memuat pasar. Nama pasar tidak dikarang di sini.
@@ -55,21 +73,52 @@ export async function getPasar(provinsiId: number): Promise<Pasar[]> {
     .eq('provinsi_id', provinsiId)
     .order('nama')
   if (error) throw error
+  return mapPasar((data ?? []) as BarisPasar[])
+}
 
-  const baris = (data ?? []) as Array<{
-    id: number | string
-    nama: string
-    provinsi_id: number | string
-    kota: string | null
-  }>
-  return urutNama(
-    baris.flatMap((item) => {
-      const id = Number(item.id)
-      const provinsi = Number(item.provinsi_id)
-      if (!Number.isSafeInteger(id) || !Number.isSafeInteger(provinsi) || typeof item.nama !== 'string') return []
-      return [{ id, nama: item.nama, provinsi_id: provinsi, kota: typeof item.kota === 'string' ? item.kota : null }]
-    }),
+export async function getSemuaPasar(): Promise<Pasar[]> {
+  if (!supabase) return []
+
+  const { data, error } = await supabase.from('pasar').select('id, nama, provinsi_id, kota').order('nama')
+  if (error) throw error
+  return mapPasar((data ?? []) as BarisPasar[])
+}
+
+async function tulis(jalankan: () => PromiseLike<{ error: { code?: string; message?: string } | null }>): Promise<void> {
+  if (!supabase) throw new GagalSimpan('KONEKSI_KOSONG', 'Database belum terhubung')
+  const { error } = await jalankan()
+  if (error) throw error
+}
+
+export async function tambahKomoditas(nilai: { nama: string; satuan: string }): Promise<void> {
+  await tulis(() => supabase!.from('komoditas').insert({ nama: nilai.nama, satuan: nilai.satuan }))
+}
+
+export async function ubahKomoditas(id: number, nilai: { nama: string; satuan: string }): Promise<void> {
+  await tulis(() => supabase!.from('komoditas').update({ nama: nilai.nama, satuan: nilai.satuan }).eq('id', id))
+}
+
+export async function hapusKomoditas(id: number): Promise<void> {
+  await tulis(() => supabase!.from('komoditas').delete().eq('id', id))
+}
+
+export async function tambahPasar(nilai: { nama: string; provinsiId: number; kota: string | null }): Promise<void> {
+  await tulis(() =>
+    supabase!.from('pasar').insert({ nama: nilai.nama, provinsi_id: nilai.provinsiId, kota: nilai.kota }),
   )
+}
+
+export async function ubahPasar(
+  id: number,
+  nilai: { nama: string; provinsiId: number; kota: string | null },
+): Promise<void> {
+  await tulis(() =>
+    supabase!.from('pasar').update({ nama: nilai.nama, provinsi_id: nilai.provinsiId, kota: nilai.kota }).eq('id', id),
+  )
+}
+
+export async function hapusPasar(id: number): Promise<void> {
+  await tulis(() => supabase!.from('pasar').delete().eq('id', id))
 }
 
 export async function simpanHargaHarian(nilai: HargaTervalidasi): Promise<void> {

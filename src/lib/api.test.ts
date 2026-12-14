@@ -1,5 +1,6 @@
 import { komoditas, provinsi } from '../mocks/harga'
-import { getKomoditas, getPasar, getProvinsi, simpanHargaHarian } from './api'
+import { getKomoditas, getPasar, getProvinsi, hapusKomoditas, simpanHargaHarian } from './api'
+import { jalankanHapus } from './kelola'
 import { kirimHarga } from './simpan-harga'
 import type { HargaTervalidasi } from './validasi-harga'
 
@@ -24,6 +25,13 @@ describe('api tanpa Supabase', () => {
   it('tidak mengarang daftar pasar', async () => {
     await expect(getPasar(1)).resolves.toEqual([])
     await expect(getPasar(0)).resolves.toEqual([])
+  })
+
+  it('menolak hapus supaya daftar mock tidak berubah diam-diam', async () => {
+    await expect(jalankanHapus(true, () => hapusKomoditas(1))).resolves.toEqual({
+      ok: false,
+      pesan: 'Perubahan belum tersimpan. Database belum terhubung.',
+    })
   })
 
   it('menolak simpan supaya form tidak berpura-pura data tersimpan', async () => {

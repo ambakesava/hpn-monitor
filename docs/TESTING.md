@@ -34,7 +34,7 @@ Diambil dari acceptance checklist tiket. Setiap tiket menyebut uji yang harus lu
 | Detail komoditas | render halaman dengan data mock | #11 |
 | CSV | fungsi pembuat CSV menangani koma dan tanda kutip | #12 |
 | Form input | validasi form (wajib isi, harga > 0, tanggal WIT) dan pesan gagal simpan | #13 |
-| Kelola | validasi nama unik dan alur hapus | #14 |
+| Kelola | validasi nama unik (komoditas dan pasar per provinsi) dan alur hapus butuh konfirmasi | #14 |
 | Import | parser dan validasi CSV | #15 |
 | Lonjakan | fungsi deteksi lonjakan | #16 |
 

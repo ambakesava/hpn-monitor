@@ -74,6 +74,21 @@ payloadHarga(nilai: HargaTervalidasi): BarisHargaHarian
 
 `simpanHargaHarian` menulis ke `harga_harian` lewat klien di `src/lib/supabase.ts`. `dibuat_oleh` tidak dikirim; trigger database mengisinya dari sesi.
 
+## Kelola komoditas dan pasar (tiket #14)
+
+Validasi dan alur hapus di `src/lib/kelola.ts`. Layar `/kelola` memakai `api.ts`.
+
+```ts
+validasiKomoditas(input, daftar, kecualiId?): HasilKelola
+validasiPasar(input, daftar, kecualiId?): HasilPasar
+jalankanHapus(dikonfirmasi, hapus): Promise<HasilHapus>
+getSemuaPasar(): Promise<Pasar[]>
+tambahKomoditas / ubahKomoditas / hapusKomoditas
+tambahPasar / ubahPasar / hapusPasar
+```
+
+Nama dibandingkan setelah `trim` dan tanpa membedakan huruf, sama seperti indeks unik di database. Duplikat pasar hanya di provinsi yang sama. `jalankanHapus` tidak memanggil penghapusan bila belum dikonfirmasi. Tanpa Supabase, penulisan ditolak dengan `KONEKSI_KOSONG`. Proteksi route `/kelola` tetap milik tiket #3.
+
 ## Fallback mock (`src/mocks/harga.ts`)
 
 Saat `VITE_SUPABASE_URL` atau `VITE_SUPABASE_ANON_KEY` kosong, `getKomoditas` dan `getProvinsi` mengembalikan mock. Mock memuat 5 komoditas pokok, 5 provinsi contoh, dan 7 hari `hargaHarian`. Mock tidak memuat pasar, jadi `getPasar` mengembalikan daftar kosong (nama pasar tidak dikarang). `simpanHargaHarian` menolak dengan kode `KONEKSI_KOSONG` dan tidak menulis ke mock. Mock adalah data contoh; jangan dipakai sebagai angka laporan asli.

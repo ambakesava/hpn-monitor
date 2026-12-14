@@ -16,12 +16,12 @@ describe('AppRoutes', () => {
     expect(screen.getByRole('heading', { name: /Monitoring Harga Pangan Nasional/ })).toBeInTheDocument()
   })
 
-  it('navbar memuat menu Dashboard, Provinsi, dan Input', () => {
+  it('navbar memuat menu Dashboard, Provinsi, Input, dan Kelola', () => {
     renderDi('/')
     const nav = screen.getByRole('navigation', { name: 'Menu utama' })
     const links = within(nav).getAllByRole('link')
-    expect(links.map((link) => link.textContent)).toEqual(['Dashboard', 'Provinsi', 'Input'])
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/', '/provinsi', '/input'])
+    expect(links.map((link) => link.textContent)).toEqual(['Dashboard', 'Provinsi', 'Input', 'Kelola'])
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/', '/provinsi', '/input', '/kelola'])
   })
 
   it('menandai menu halaman yang sedang dibuka', () => {
