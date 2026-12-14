@@ -21,6 +21,21 @@
     @apply bg-kertas font-sans text-tinta antialiased;
   }
 
+  a[href],
+  button:not(:disabled),
+  label,
+  select:not(:disabled),
+  summary,
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
   :focus-visible {
     outline: 3px solid var(--color-nila);
     outline-offset: 2px;

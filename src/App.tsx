@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
+import InputHarga from './pages/Input'
 import NotFound from './pages/NotFound'
 
 function Placeholder({ judul, tiket }: { judul: string; tiket: number }) {
@@ -17,7 +18,7 @@ export function AppRoutes() {
       <Route element={<Layout />}>
         <Route path="/" element={<Placeholder judul="Monitoring Harga Pangan Nasional" tiket={6} />} />
         <Route path="/provinsi" element={<Placeholder judul="Harga per Provinsi" tiket={9} />} />
-        <Route path="/input" element={<Placeholder judul="Input Harga" tiket={13} />} />
+        <Route path="/input" element={<InputHarga />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

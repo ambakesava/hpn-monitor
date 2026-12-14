@@ -48,19 +48,35 @@ Aturan kolom, relasi, dan hak akses per peran ada di `docs/DATA-MODEL.md`.
 
 ## Fungsi akses data (`src/lib/api.ts`)
 
-TODO — tiket #2 menyediakan implementasi. Kontrak yang dijanjikan:
+`getHarga` masih TODO tiket #2. Fungsi yang dipakai form input (tiket #13):
 
 ```ts
 getKomoditas(): Promise<Komoditas[]>
 getProvinsi(): Promise<Provinsi[]>
-getHarga(filter: HargaFilter): Promise<HargaHarian[]>
+getPasar(provinsiId: number): Promise<Pasar[]>
+simpanHargaHarian(nilai: HargaTervalidasi): Promise<void>
 ```
 
-`HargaFilter` memuat minimal: `komoditasId?`, `provinsiId?`, `tanggalMulai?`, `tanggalAkhir?`. Bentuk pastinya ditetapkan di tiket #2.
+`getHarga(filter: HargaFilter): Promise<HargaHarian[]>` tetap dijanjikan tiket #2. `HargaFilter` memuat minimal: `komoditasId?`, `provinsiId?`, `tanggalMulai?`, `tanggalAkhir?`. Bentuk pastinya ditetapkan di tiket itu.
+
+## Validasi dan kirim harga (tiket #13)
+
+Logika murni, diuji unit. Layar `/input` tidak memanggil Supabase langsung.
+
+```ts
+validasiInputHarga(input: InputHargaMentah, sekarang?: Date): HasilValidasi
+kirimHarga(nilai: HargaTervalidasi, simpan: (nilai: HargaTervalidasi) => Promise<void>): Promise<HasilKirim>
+pesanGagalSimpan(galat: GalatSimpan): string
+payloadHarga(nilai: HargaTervalidasi): BarisHargaHarian
+```
+
+`HargaTervalidasi` memuat `komoditasId`, `provinsiId`, `pasarId` (semua wajib di form), `tanggal` (`YYYY-MM-DD`, tidak lewat dari hari ini zona WIT / `Asia/Jayapura`), dan `harga` (integer rupiah `> 0`, maksimal `2147483647`). Titik ribuan Indonesia (`13.500`) diterima. `pasar_id` di database boleh null untuk rata-rata provinsi; form ini mewajibkan pasar.
+
+`simpanHargaHarian` menulis ke `harga_harian` lewat klien di `src/lib/supabase.ts`. `dibuat_oleh` tidak dikirim; trigger database mengisinya dari sesi.
 
 ## Fallback mock (`src/mocks/harga.ts`)
 
-Saat `VITE_SUPABASE_URL` atau `VITE_SUPABASE_ANON_KEY` kosong, `api.ts` mengembalikan data dari mock. Mock memuat 5 komoditas pokok, 5 provinsi contoh, dan 7 hari `hargaHarian`. Mock adalah data contoh; jangan dipakai sebagai angka laporan asli.
+Saat `VITE_SUPABASE_URL` atau `VITE_SUPABASE_ANON_KEY` kosong, `getKomoditas` dan `getProvinsi` mengembalikan mock. Mock memuat 5 komoditas pokok, 5 provinsi contoh, dan 7 hari `hargaHarian`. Mock tidak memuat pasar, jadi `getPasar` mengembalikan daftar kosong (nama pasar tidak dikarang). `simpanHargaHarian` menolak dengan kode `KONEKSI_KOSONG` dan tidak menulis ke mock. Mock adalah data contoh; jangan dipakai sebagai angka laporan asli.
 
 ## Format (`src/lib/format.ts`)
 

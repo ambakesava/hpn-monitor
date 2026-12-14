@@ -36,7 +36,7 @@ describe('AppRoutes', () => {
     const nav = screen.getByRole('navigation', { name: 'Menu utama' })
 
     fireEvent.click(within(nav).getByRole('link', { name: 'Input' }))
-    expect(screen.getByRole('heading', { name: 'Input Harga' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Input harga harian' })).toBeInTheDocument()
 
     fireEvent.click(within(nav).getByRole('link', { name: 'Provinsi' }))
     expect(screen.getByRole('heading', { name: 'Harga per Provinsi' })).toBeInTheDocument()
