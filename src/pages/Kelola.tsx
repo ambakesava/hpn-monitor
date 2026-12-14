@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import {
   getKomoditas,
   getProvinsi,
@@ -169,6 +170,9 @@ export default function Kelola() {
       <p className="mt-2 max-w-xl text-tinta-redup">
         Tambah, ubah, atau hapus data master. Mengubah data butuh akun admin yang sudah masuk.
       </p>
+      <Link className="mt-3 inline-flex min-h-11 items-center font-semibold text-nila underline" to="/kelola/import">
+        Impor CSV
+      </Link>
       {status ? (
         <p className={`mt-4 font-semibold ${status.jenis === 'sukses' ? 'text-turun' : 'text-naik'}`} role={status.jenis === 'sukses' ? 'status' : 'alert'}>
           {status.pesan}

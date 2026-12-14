@@ -3,7 +3,7 @@ import type { HargaTervalidasi } from './validasi-harga'
 export interface BarisHargaHarian {
   komoditas_id: number
   provinsi_id: number
-  pasar_id: number
+  pasar_id: number | null
   tanggal: string
   harga: number
 }

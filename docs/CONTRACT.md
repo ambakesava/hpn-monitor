@@ -89,6 +89,18 @@ tambahPasar / ubahPasar / hapusPasar
 
 Nama dibandingkan setelah `trim` dan tanpa membedakan huruf, sama seperti indeks unik di database. Duplikat pasar hanya di provinsi yang sama. `jalankanHapus` tidak memanggil penghapusan bila belum dikonfirmasi. Tanpa Supabase, penulisan ditolak dengan `KONEKSI_KOSONG`. Proteksi route `/kelola` tetap milik tiket #3.
 
+## Impor CSV (tiket #15)
+
+Parser dan validasi di `src/lib/impor-csv.ts`. Contoh file: `public/contoh-import.csv`.
+
+```ts
+parseCsv(teks: string): string[][]
+validasiCsv(teks: string, konteks: KonteksImpor): HasilImpor
+simpanBarisValid(baris, simpan): Promise<{ tersimpan: number; gagal: { nomor: number; pesan: string }[] }>
+```
+
+Kolom wajib: `tanggal`, `provinsi`, `komoditas`, `harga`. Kolom `pasar` opsional; kosong berarti harga tingkat provinsi (`pasar_id` null). Nama dicocokkan seperti kelola. Baris tidak valid tetap tampil beserta alasannya dan tidak ikut disimpan. Tiket #12 (export) belum ada, jadi format impor memakai kolom yang sama ditambah `pasar`.
+
 ## Fallback mock (`src/mocks/harga.ts`)
 
 Saat `VITE_SUPABASE_URL` atau `VITE_SUPABASE_ANON_KEY` kosong, `getKomoditas` dan `getProvinsi` mengembalikan mock. Mock memuat 5 komoditas pokok, 5 provinsi contoh, dan 7 hari `hargaHarian`. Mock tidak memuat pasar, jadi `getPasar` mengembalikan daftar kosong (nama pasar tidak dikarang). `simpanHargaHarian` menolak dengan kode `KONEKSI_KOSONG` dan tidak menulis ke mock. Mock adalah data contoh; jangan dipakai sebagai angka laporan asli.

@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
+import ImporHarga from './pages/Impor'
 import Kelola from './pages/Kelola'
 import InputHarga from './pages/Input'
 import NotFound from './pages/NotFound'
@@ -21,6 +22,7 @@ export function AppRoutes() {
         <Route path="/provinsi" element={<Placeholder judul="Harga per Provinsi" tiket={9} />} />
         <Route path="/input" element={<InputHarga />} />
         <Route path="/kelola" element={<Kelola />} />
+        <Route path="/kelola/import" element={<ImporHarga />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

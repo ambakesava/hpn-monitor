@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { komoditas } from '../mocks/harga'
 import Kelola from './Kelola'
 
@@ -35,7 +36,11 @@ describe('Kelola', () => {
   })
 
   it('menolak komoditas tanpa nama dan yang namanya duplikat', async () => {
-    render(<Kelola />)
+    render(
+      <MemoryRouter>
+        <Kelola />
+      </MemoryRouter>,
+    )
     expect(await screen.findByText(komoditas[0].nama)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Tambah komoditas' }))
     fireEvent.click(screen.getByRole('button', { name: 'Simpan komoditas' }))
@@ -50,7 +55,11 @@ describe('Kelola', () => {
   })
 
   it('tidak menghapus sebelum konfirmasi, lalu menghapus setelahnya', async () => {
-    render(<Kelola />)
+    render(
+      <MemoryRouter>
+        <Kelola />
+      </MemoryRouter>,
+    )
     expect(await screen.findByRole('button', { name: 'Hapus Beras Medium' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Hapus Beras Medium' }))
