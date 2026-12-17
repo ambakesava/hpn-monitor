@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import Beranda from './Beranda'
 
+vi.mock('../lib/supabase', () => ({ supabase: null }))
+
 describe('Beranda lonjakan', () => {
   it('menyembunyikan banner pada batas 10% dan menampilkannya bila batas diturunkan', async () => {
     render(<Beranda />)

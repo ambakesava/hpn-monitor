@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import { supabase } from '../lib/supabase'
 
 const menu = [
   { to: '/', label: 'Dashboard' },
@@ -47,7 +48,11 @@ export function Footer() {
     <footer className="border-t border-garis">
       <div className="mx-auto max-w-[1200px] px-4 py-6 text-sm text-tinta-redup sm:px-8">
         <p>HPN Monitor, pemantau harga pangan per provinsi.</p>
-        <p>Selama database belum terhubung, angka yang tampil adalah data contoh, bukan harga resmi.</p>
+        {supabase ? (
+          <p>Angka yang tampil dibaca dari database.</p>
+        ) : (
+          <p>Selama database belum terhubung, angka yang tampil adalah data contoh, bukan harga resmi.</p>
+        )}
       </div>
     </footer>
   )
