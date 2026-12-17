@@ -85,10 +85,19 @@ export async function getSemuaPasar(): Promise<Pasar[]> {
   return mapPasar((data ?? []) as BarisPasar[])
 }
 
-async function tulis(jalankan: () => PromiseLike<{ error: { code?: string; message?: string } | null }>): Promise<void> {
+type HasilTulis = {
+  error: { code?: string; message?: string } | null
+  data?: { id: number }[] | null
+}
+
+async function tulis(jalankan: () => PromiseLike<HasilTulis>, wajibAdaBaris = false): Promise<void> {
   if (!supabase) throw new GagalSimpan('KONEKSI_KOSONG', 'Database belum terhubung')
-  const { error } = await jalankan()
+  const { error, data } = await jalankan()
   if (error) throw error
+  // RLS menolak update/delete tanpa error: HTTP 204 dan 0 baris.
+  if (wajibAdaBaris && (!data || data.length === 0)) {
+    throw new GagalSimpan('42501', 'Perubahan ditolak karena bukan admin')
+  }
 }
 
 export async function tambahKomoditas(nilai: { nama: string; satuan: string }): Promise<void> {
@@ -96,11 +105,14 @@ export async function tambahKomoditas(nilai: { nama: string; satuan: string }): 
 }
 
 export async function ubahKomoditas(id: number, nilai: { nama: string; satuan: string }): Promise<void> {
-  await tulis(() => supabase!.from('komoditas').update({ nama: nilai.nama, satuan: nilai.satuan }).eq('id', id))
+  await tulis(
+    () => supabase!.from('komoditas').update({ nama: nilai.nama, satuan: nilai.satuan }).eq('id', id).select('id'),
+    true,
+  )
 }
 
 export async function hapusKomoditas(id: number): Promise<void> {
-  await tulis(() => supabase!.from('komoditas').delete().eq('id', id))
+  await tulis(() => supabase!.from('komoditas').delete().eq('id', id).select('id'), true)
 }
 
 export async function tambahPasar(nilai: { nama: string; provinsiId: number; kota: string | null }): Promise<void> {
@@ -113,13 +125,15 @@ export async function ubahPasar(
   id: number,
   nilai: { nama: string; provinsiId: number; kota: string | null },
 ): Promise<void> {
-  await tulis(() =>
-    supabase!.from('pasar').update({ nama: nilai.nama, provinsi_id: nilai.provinsiId, kota: nilai.kota }).eq('id', id),
+  await tulis(
+    () =>
+      supabase!.from('pasar').update({ nama: nilai.nama, provinsi_id: nilai.provinsiId, kota: nilai.kota }).eq('id', id).select('id'),
+    true,
   )
 }
 
 export async function hapusPasar(id: number): Promise<void> {
-  await tulis(() => supabase!.from('pasar').delete().eq('id', id))
+  await tulis(() => supabase!.from('pasar').delete().eq('id', id).select('id'), true)
 }
 
 export type { HargaFilter }
